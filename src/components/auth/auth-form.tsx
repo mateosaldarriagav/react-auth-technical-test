@@ -1,7 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useEffect, useRef } from 'react'
 import toast from 'react-hot-toast'
 import { HiOutlineUser } from 'react-icons/hi'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import z from 'zod/v3'
 
 import Form from '@/components/shared/form'
@@ -16,7 +17,8 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { useLogin } from '@/services/auth.service'
-
+import useAuthStore from '@/store/auth.store'
+import { mapLoginResponseToUser } from '@/utils/auth.mapper'
 const loginSchema = z.object({
   username: z.string().min(1, 'El usuario es obligatorio'),
   password: z.string().min(1, 'La contraseña es obligatoria').min(6, 'Mínimo 6 caracteres'),
@@ -26,13 +28,34 @@ type LoginFormValues = z.infer<typeof loginSchema>
 
 const AuthForm = () => {
   const navigate = useNavigate()
+  const location = useLocation()
+
   const loginMutation = useLogin()
+  const { login, isAuthenticated } = useAuthStore()
+
+  const hasLoggedIn = useRef(false)
+
+  useEffect(() => {
+    if (isAuthenticated && location.pathname === '/auth' && !hasLoggedIn.current) {
+      toast('Ya tienes una sesión activa', { id: 'already-auth' })
+      void navigate('/dashboard', { replace: true })
+    }
+  }, [isAuthenticated, location.pathname, navigate])
+
+  useEffect(() => {
+    if (location.pathname !== '/auth') {
+      hasLoggedIn.current = false
+    }
+  }, [location.pathname])
 
   const handleLogin = (data: LoginFormValues) => {
     loginMutation.mutate(
       { username: data.username, password: data.password },
       {
-        onSuccess: () => {
+        onSuccess: (response) => {
+          const user = mapLoginResponseToUser(response)
+          hasLoggedIn.current = true
+          login(user, response.accessToken)
           toast.success('Sesión iniciada correctamente')
           void navigate('/dashboard')
         },
