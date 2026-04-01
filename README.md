@@ -1,5 +1,22 @@
 # Technical Test — React + TypeScript + Tailwind CSS 4
 
+## Implementación
+
+- Centralización del flujo de autenticación utilizando Zustand
+- Persistencia de sesión para mantener el estado tras recargas
+- Integración de login y logout con estado global
+- Protección de rutas privadas y control de acceso a rutas públicas
+- Redirecciones automáticas según el estado de autenticación
+- Configuración de interceptores de Axios para manejo del token y errores 401
+- Implementación de notificaciones (toast) para mejorar la experiencia del usuario
+
+## Decisiones técnicas
+
+- Se utilizó Zustand por su simplicidad y bajo overhead para manejo de estado global
+- Se centralizó la lógica de autenticación para evitar duplicidad en la aplicación
+- Se utilizó el layout privado como punto de control para rutas protegidas
+- Se manejaron errores globales mediante interceptores de Axios
+  
 ## Stack
 
 - **React 19** + **TypeScript** + **Vite**
